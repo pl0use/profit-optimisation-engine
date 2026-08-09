@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terry's Trousers - Fashion Profit Optimization Engine</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Cormorant Garamond (Serif Display) & Plus Jakarta Sans (Clean Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f7f5f0;
+      color: #1c1917;
+    }
+    .font-serif-fashion {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    input[type=range] {
+      accent-color: #1c1917;
+    }
+    .luxury-dark-card {
+      background: linear-gradient(145deg, #1c1917 0%, #292524 100%);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #d6d3d1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f5f5f4;
+    }
+  </style>
+</head>
+<body class="text-stone-800 antialiased min-h-screen flex flex-col">
+
+  <header class="bg-stone-900 text-stone-100 border-b border-stone-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-stone-800 text-amber-400 p-2.5 rounded-xl border border-stone-700/80 shadow-inner">
+          <i class="fa-solid fa-scissors text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-semibold tracking-wide font-serif-fashion text-stone-100 leading-none">TERRY'S TROUSERS</h1>
+          <p class="text-[11px] uppercase tracking-widest text-amber-400/90 font-medium mt-1">Atelier Profit & Fit Optimization Engine</p>
+        </div>
+      </div>
+      
+      <!-- Preset Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[10px] uppercase tracking-widest font-semibold text-stone-400 mr-1">Strategy Presets:</span>
+        <button onclick="applyPreset('recommended')" class="px-3 py-1.5 text-xs font-medium bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 rounded-lg transition-all border border-amber-500/30">
+          <i class="fa-solid fa-gem text-amber-400 mr-1.5"></i> Recommended Plan
+        </button>
+        <button onclick="applyPreset('conservative')" class="px-3 py-1.5 text-xs font-medium bg-stone-800 text-stone-300 hover:bg-stone-700 rounded-lg transition-all border border-stone-700">
+          <i class="fa-solid fa-shield-halved text-stone-400 mr-1.5"></i> Conservative
+        </button>
+        <button onclick="applyPreset('aggressive')" class="px-3 py-1.5 text-xs font-medium bg-emerald-950 text-emerald-300 hover:bg-emerald-900 rounded-lg transition-all border border-emerald-800">
+          <i class="fa-solid fa-rocket text-emerald-400 mr-1.5"></i> Aggressive Growth
+        </button>
+        <button onclick="applyPreset('baseline')" class="px-3 py-1.5 text-xs font-medium bg-stone-900 text-stone-400 hover:text-stone-200 rounded-lg transition-all border border-stone-800">
+          <i class="fa-solid fa-rotate-left mr-1.5"></i> Reset Baseline
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+    
+    <!-- Top Summary KPI Section -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+      
+      <!-- Card 1: Net Captured Value / Profit -->
+      <div class="luxury-dark-card rounded-2xl p-5 text-white shadow-xl relative overflow-hidden border border-stone-800">
+        <div class="absolute -right-3 -bottom-3 opacity-10 text-8xl font-serif-fashion text-amber-200">
+          <i class="fa-solid fa-vest"></i>
+        </div>
+        <div class="text-[10px] font-semibold uppercase tracking-widest text-amber-400/80 mb-1">Projected Net Retained Value</div>
+        <div class="text-3xl font-extrabold tracking-tight font-serif-fashion text-stone-100" id="kpiNetRetained">$76,233</div>
+        <div class="mt-3 flex items-center justify-between text-xs">
+          <span class="text-stone-400 text-[11px]">Baseline: $76,233</span>
+          <span id="kpiNetGainPill" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold text-[11px]">
+            +$0 (+0.0%)
+          </span>
+        </div>
+      </div>
+
+      <!-- Card 2: Total Return Rate -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-stone-400">Garment Return Rate</span>
+          <span class="p-2 bg-amber-50 text-amber-700 rounded-lg text-xs border border-amber-100"><i class="fa-solid fa-ruler-combined"></i></span>
+        </div>
+        <div class="text-3xl font-bold font-serif-fashion text-stone-900" id="kpiReturnRate">30.3%</div>
+        <div class="mt-3 flex items-center justify-between text-xs text-stone-500">
+          <span>Baseline: 30.3%</span>
+          <span id="kpiReturnRateDiff" class="font-semibold text-stone-700">0.0% change</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Recovered Lost Sales -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-stone-400">Recovered Garment Sales</span>
+          <span class="p-2 bg-emerald-50 text-emerald-700 rounded-lg text-xs border border-emerald-100"><i class="fa-solid fa-shirt"></i></span>
+        </div>
+        <div class="text-3xl font-bold font-serif-fashion text-stone-900" id="kpiRecoveredSales">$0</div>
+        <div class="mt-3 flex items-center justify-between text-xs text-stone-500">
+          <span>Exchanges & Size Fixes</span>
+          <span id="kpiRecoveredUnits" class="font-semibold text-emerald-700">0 units retained</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Return Fees & Logistics Saved -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200/80">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-semibold uppercase tracking-widest text-stone-400">Logistics & Restocking Saved</span>
+          <span class="p-2 bg-stone-100 text-stone-800 rounded-lg text-xs border border-stone-200"><i class="fa-solid fa-boxes-packing"></i></span>
+        </div>
+        <div class="text-3xl font-bold font-serif-fashion text-stone-900" id="kpiLogisticsSavings">$0</div>
+        <div class="mt-3 flex items-center justify-between text-xs text-stone-500">
+          <span>Baseline Fees: $4,172</span>
+          <span id="kpiLogisticsPill" class="font-semibold text-stone-700">0% cost reduction</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- LEFT COLUMN: Strategic Controls & Sliders (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        
+        <!-- Control Card Header -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200 space-y-6">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+            <div>
+              <h2 class="text-xl font-serif-fashion font-bold text-stone-900">Tailoring Strategy Controls</h2>
+              <p class="text-xs text-stone-500">Adjust levers to simulate bottom-line apparel profits</p>
+            </div>
+            <i class="fa-solid fa-sliders text-stone-700 text-lg"></i>
+          </div>
+
+          <!-- STRATEGY 1: Sizing & Fit Optimization -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-stone-900 text-amber-400 text-xs font-bold flex items-center justify-center font-serif-fashion">1</span>
+              <h3 class="font-semibold text-stone-800 text-sm">Baggy Cargo Fit & Sizing Optimization</h3>
+            </div>
+            
+            <!-- Slider 1: Cargo Return Rate -->
+            <div class="bg-stone-50/80 p-4 rounded-xl border border-stone-200/80 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <label for="sliderCargoReturnRate" class="font-medium text-stone-700">Baggy Cargo Return Rate</label>
+                <span class="font-bold text-stone-900 bg-white px-2.5 py-0.5 rounded border border-stone-200 font-mono" id="valCargoReturnRate">36%</span>
+              </div>
+              <input type="range" id="sliderCargoReturnRate" min="15" max="36" value="36" step="1" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+              <div class="flex justify-between text-[10px] text-stone-400">
+                <span>15% (Chino Target)</span>
+                <span>Baseline: 36%</span>
+              </div>
+              <p class="text-[11px] text-stone-500 leading-relaxed pt-1">
+                <i class="fa-regular fa-lightbulb text-amber-600 mr-1"></i>
+                Adding exact rise/inseam guides, fit widgets, and model videos cuts size mismatch returns.
+              </p>
+            </div>
+
+            <!-- Slider 1b: General Return Rate Improvement across other lines -->
+            <div class="bg-stone-50/80 p-4 rounded-xl border border-stone-200/80 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <label for="sliderGeneralReturnReduction" class="font-medium text-stone-700">Site-Wide Fit Chart Refinement (Other Items)</label>
+                <span class="font-bold text-stone-900 bg-white px-2.5 py-0.5 rounded border border-stone-200 font-mono" id="valGeneralReturnReduction">0%</span>
+              </div>
+              <input type="range" id="sliderGeneralReturnReduction" min="0" max="10" value="0" step="1" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+              <div class="flex justify-between text-[10px] text-stone-400">
+                <span>0% (None)</span>
+                <span>-10% Return Rate</span>
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-stone-100">
+
+          <!-- STRATEGY 2: Return Policy & Exchange Incentives -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-stone-900 text-amber-400 text-xs font-bold flex items-center justify-center font-serif-fashion">2</span>
+              <h3 class="font-semibold text-stone-800 text-sm">Boutique Return & Exchange Portal</h3>
+            </div>
+
+            <!-- Slider 2a: Store Credit / Exchange Retention Rate -->
+            <div class="bg-stone-50/80 p-4 rounded-xl border border-stone-200/80 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <label for="sliderExchangeRate" class="font-medium text-stone-700">Returns Retained as Size Exchanges / Credit</label>
+                <span class="font-bold text-stone-900 bg-white px-2.5 py-0.5 rounded border border-stone-200 font-mono" id="valExchangeRate">0%</span>
+              </div>
+              <input type="range" id="sliderExchangeRate" min="0" max="60" value="0" step="5" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+              <div class="flex justify-between text-[10px] text-stone-400">
+                <span>0% (Baseline - Cash)</span>
+                <span>60% Exchanged</span>
+              </div>
+              <p class="text-[11px] text-stone-500 leading-relaxed pt-1">
+                Offer a $10 bonus credit for size exchanges to protect cash revenue.
+              </p>
+            </div>
+
+            <!-- Slider 2b: Restocking/Return Fee Charged for Standard Cash Refunds -->
+            <div class="bg-stone-50/80 p-4 rounded-xl border border-stone-200/80 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <label for="sliderRefundFee" class="font-medium text-stone-700">Restocking Fee for Cash Refunds</label>
+                <span class="font-bold text-stone-900 bg-white px-2.5 py-0.5 rounded border border-stone-200 font-mono" id="valRefundFee">$0.00</span>
+              </div>
+              <input type="range" id="sliderRefundFee" min="0" max="10" value="0" step="1" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+              <div class="flex justify-between text-[10px] text-stone-400">
+                <span>$0 (Free returns)</span>
+                <span>$10 Fee/Refund</span>
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-stone-100">
+
+          <!-- STRATEGY 3: Scaling High-Consistency Products -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-stone-900 text-amber-400 text-xs font-bold flex items-center justify-center font-serif-fashion">3</span>
+              <h3 class="font-semibold text-stone-800 text-sm">Scale Core Lines (Chinos & Corduroys)</h3>
+            </div>
+
+            <!-- Slider 3a: Order Volume Increase for Low-Return Items -->
+            <div class="bg-stone-50/80 p-4 rounded-xl border border-stone-200/80 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <label for="sliderLowReturnVolume" class="font-medium text-stone-700">Ad Budget Shift & Order Volume Scale</label>
+                <span class="font-bold text-stone-900 bg-white px-2.5 py-0.5 rounded border border-stone-200 font-mono" id="valLowReturnVolume">+0%</span>
+              </div>
+              <input type="range" id="sliderLowReturnVolume" min="0" max="100" value="0" step="5" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+              <div class="flex justify-between text-[10px] text-stone-400">
+                <span>0% Growth</span>
+                <span>+100% Orders</span>
+              </div>
+            </div>
+
+            <!-- Slider 3b: AOV Increase through Bundling -->
+            <div class="bg-stone-50/80 p-4 rounded-xl border border-stone-200/80 space-y-2">
+              <div class="flex justify-between items-center text-xs">
+                <label for="sliderBundleAov" class="font-medium text-stone-700">Multi-Pair Bundle Offer (AOV Boost)</label>
+                <span class="font-bold text-stone-900 bg-white px-2.5 py-0.5 rounded border border-stone-200 font-mono" id="valBundleAov">+0%</span>
+              </div>
+              <input type="range" id="sliderBundleAov" min="0" max="30" value="0" step="5" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer">
+              <div class="flex justify-between text-[10px] text-stone-400">
+                <span>+0% AOV</span>
+                <span>+30% AOV Boost</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Charts & Detailed Financial Analysis (7 cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Main Comparison Chart Card -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-stone-200">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-serif-fashion font-bold text-stone-900 text-lg">Net Retained Profit & Loss Comparison</h3>
+              <p class="text-xs text-stone-500">Baseline performance vs. Optimized projection ($)</p>
+            </div>
+            <div class="flex items-center gap-4 text-xs font-medium">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-stone-300 inline-block"></span> Baseline</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-stone-900 inline-block"></span> Optimized</span>
+            </div>
+          </div>
+          <div class="h-64 relative">
+            <canvas id="comparisonChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Strategy Insights Summary Card -->
+        <div class="luxury-dark-card text-white rounded-2xl p-6 shadow-md relative overflow-hidden border border-stone-800">
+          <div class="flex items-center justify-between mb-3 border-b border-stone-800 pb-3">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-compass text-amber-400 text-sm"></i>
+              <h3 class="font-serif-fashion font-bold text-base text-stone-100 tracking-wide">Atelier Financial Impact Assessment</h3>
+            </div>
+            <span class="text-[10px] uppercase tracking-widest bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2.5 py-0.5 rounded-full font-medium">Live Simulation</span>
+          </div>
+          <ul class="space-y-2.5 text-xs text-stone-300" id="insightsList">
+            <!-- Dynamically populated via JS -->
+          </ul>
+        </div>
+
+        <!-- Detailed Product Category Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+          <div class="p-5 border-b border-stone-100 flex items-center justify-between">
+            <div>
+              <h3 class="font-serif-fashion font-bold text-stone-900 text-lg">Garment Line Performance Breakdown</h3>
+              <p class="text-xs text-stone-500">Comparing baseline vs optimized category profitability</p>
+            </div>
+            <button onclick="exportSummary()" class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-800 font-medium px-3 py-1.5 rounded-lg transition-colors border border-stone-200 flex items-center gap-1.5">
+              <i class="fa-solid fa-copy"></i> Copy Analysis
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-stone-50 text-stone-500 font-semibold border-b border-stone-200 uppercase tracking-wider text-[10px]">
+                  <th class="py-3 px-4">Garment Line</th>
+                  <th class="py-3 px-3 text-center">Orders</th>
+                  <th class="py-3 px-3 text-center">Return Rate</th>
+                  <th class="py-3 px-3 text-right">Gross Rev</th>
+                  <th class="py-3 px-3 text-right">Net Captured</th>
+                  <th class="py-3 px-4 text-right">Profit Change</th>
+                </tr>
+              </thead>
+              <tbody id="categoryTableBody" class="divide-y divide-stone-100 text-stone-700">
+                <!-- Dynamically populated -->
+              </tbody>
+              <tfoot class="bg-stone-50/80 font-bold text-stone-900 border-t border-stone-200" id="categoryTableFoot">
+                <!-- Dynamically populated -->
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="bg-white border-t border-stone-200 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-stone-400 uppercase tracking-widest font-serif-fashion">
+      Terry's Trousers Atelier Decision Support Tool &copy; 2026. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-stone-900 text-stone-100 px-4 py-3 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50 border border-stone-800">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="toastMsg">Action completed successfully!</span>
+  </div>
+
+  <script>
+    // Baseline dataset derived directly from Terry's Trousers sales analysis
+    const baselineData = [
+      { id: 'chinos', name: 'Classic Chinos', orders: 120, aov: 85, returnRate: 0.20, returnCost: 12.50 },
+      { id: 'denim', name: 'Slim-Fit Denim', orders: 200, aov: 110, returnRate: 0.28, returnCost: 14.00 },
+      { id: 'slacks', name: 'Corduroy Slacks', orders: 85, aov: 95, returnRate: 0.20, returnCost: 12.50 },
+      { id: 'cargo', name: 'Baggy Cargo', orders: 450, aov: 140, returnRate: 0.36, returnCost: 15.00 },
+      { id: 'dress', name: 'Wool Dress Trousers', orders: 110, aov: 125, returnRate: 0.30, returnCost: 13.50 }
+    ];
+
+    // Chart instance reference
+    let comparisonChart = null;
+
+    // Helper formatting functions
+    const formatCurrency = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
+    const formatPercent = (val) => (val * 100).toFixed(1) + '%';
+
+    function calculateMetrics() {
+      // Inputs from UI controls
+      const cargoReturnRateVal = parseFloat(document.getElementById('sliderCargoReturnRate').value) / 100;
+      const generalReturnReductionVal = parseFloat(document.getElementById('sliderGeneralReturnReduction').value) / 100;
+      const exchangeRateVal = parseFloat(document.getElementById('sliderExchangeRate').value) / 100;
+      const refundFeeVal = parseFloat(document.getElementById('sliderRefundFee').value);
+      const lowReturnVolumeVal = parseFloat(document.getElementById('sliderLowReturnVolume').value) / 100;
+      const bundleAovVal = parseFloat(document.getElementById('sliderBundleAov').value) / 100;
+
+      // Update UI slider labels
+      document.getElementById('valCargoReturnRate').innerText = (cargoReturnRateVal * 100).toFixed(0) + '%';
+      document.getElementById('valGeneralReturnReduction').innerText = '-' + (generalReturnReductionVal * 100).toFixed(0) + '%';
+      document.getElementById('valExchangeRate').innerText = (exchangeRateVal * 100).toFixed(0) + '%';
+      document.getElementById('valRefundFee').innerText = '$' + refundFeeVal.toFixed(2);
+      document.getElementById('valLowReturnVolume').innerText = '+' + (lowReturnVolumeVal * 100).toFixed(0) + '%';
+      document.getElementById('valBundleAov').innerText = '+' + (bundleAovVal * 100).toFixed(0) + '%';
+
+      let baseTotalGross = 0;
+      let baseTotalLostSales = 0;
+      let baseTotalReturnCost = 0;
+      let baseTotalOrders = 0;
+      let baseTotalReturnedUnits = 0;
+
+      let simTotalGross = 0;
+      let simTotalUnrecoveredLostSales = 0;
+      let simTotalReturnCost = 0;
+      let simTotalOrders = 0;
+      let simTotalReturnedUnits = 0;
+      let simTotalExchangedUnits = 0;
+      let simTotalFeesCollected = 0;
+
+      const categoryResults = baselineData.map(item => {
+        // Baseline Calculations
+        const baseGross = item.orders * item.aov;
+        const baseReturns = Math.round(item.orders * item.returnRate);
+        const baseLostSales = baseReturns * item.aov;
+        const baseCost = baseReturns * item.returnCost;
+        const baseNetCaptured = baseGross - baseLostSales - baseCost;
+
+        baseTotalGross += baseGross;
+        baseTotalLostSales += baseLostSales;
+        baseTotalReturnCost += baseCost;
+        baseTotalOrders += item.orders;
+        baseTotalReturnedUnits += baseReturns;
+
+        // Simulated Calculations
+        let simOrders = item.orders;
+        let simAov = item.aov;
+
+        // Apply scaling to low return products (Chinos & Slacks)
+        if (item.id === 'chinos' || item.id === 'slacks') {
+          simOrders = Math.round(item.orders * (1 + lowReturnVolumeVal));
+          simAov = item.aov * (1 + bundleAovVal);
+        }
+
+        // Apply return rate logic
+        let simReturnRate = item.returnRate;
+        if (item.id === 'cargo') {
+          simReturnRate = cargoReturnRateVal;
+        } else {
+          simReturnRate = Math.max(0.05, item.returnRate - generalReturnReductionVal);
+        }
+
+        const simGross = simOrders * simAov;
+        const simReturns = Math.round(simOrders * simReturnRate);
+        const rawReturnCost = simReturns * item.returnCost;
+
+        // Exchange vs Cash Refund conversion
+        const exchangedUnits = Math.round(simReturns * exchangeRateVal);
+        const cashRefundUnits = simReturns - exchangedUnits;
+
+        // Cash lost sales (exchanges are retained revenue)
+        const unrecoveredLostSales = cashRefundUnits * simAov;
+        const feeCollected = cashRefundUnits * refundFeeVal;
+        const netLogisticsCost = Math.max(0, rawReturnCost - feeCollected);
+
+        const simNetCaptured = simGross - unrecoveredLostSales - netLogisticsCost;
+
+        simTotalGross += simGross;
+        simTotalUnrecoveredLostSales += unrecoveredLostSales;
+        simTotalReturnCost += netLogisticsCost;
+        simTotalOrders += simOrders;
+        simTotalReturnedUnits += simReturns;
+        simTotalExchangedUnits += exchangedUnits;
+        simTotalFeesCollected += feeCollected;
+
+        return {
+          ...item,
+          baseGross,
+          baseNetCaptured,
+          baseReturns,
+          simOrders,
+          simAov,
+          simReturnRate,
+          simGross,
+          simReturns,
+          simNetCaptured,
+          netGain: simNetCaptured - baseNetCaptured
+        };
+      });
+
+      const baseNetRetainedTotal = baseTotalGross - baseTotalLostSales - baseTotalReturnCost;
+      const simNetRetainedTotal = simTotalGross - simTotalUnrecoveredLostSales - simTotalReturnCost;
+      const totalNetGain = simNetRetainedTotal - baseNetRetainedTotal;
+
+      const baseAvgReturnRate = baseTotalReturnedUnits / baseTotalOrders;
+      const simAvgReturnRate = simTotalReturnedUnits / simTotalOrders;
+
+      const totalRecoveredSales = (baseTotalLostSales) - (simTotalUnrecoveredLostSales);
+      const logisticsSavings = baseTotalReturnCost - simTotalReturnCost;
+
+      // Render KPIs
+      document.getElementById('kpiNetRetained').innerText = formatCurrency(simNetRetainedTotal);
+      
+      const gainPill = document.getElementById('kpiNetGainPill');
+      const pctGain = ((totalNetGain / baseNetRetainedTotal) * 100).toFixed(1);
+      if (totalNetGain >= 0) {
+        gainPill.className = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold text-[11px]";
+        gainPill.innerText = `+${formatCurrency(totalNetGain)} (+${pctGain}%)`;
+      } else {
+        gainPill.className = "bg-rose-500/20 text-rose-300 border border-rose-500/30 px-2.5 py-0.5 rounded-full font-bold text-[11px]";
+        gainPill.innerText = `${formatCurrency(totalNetGain)} (${pctGain}%)`;
+      }
+
+      document.getElementById('kpiReturnRate').innerText = formatPercent(simAvgReturnRate);
+      const returnDiff = ((simAvgReturnRate - baseAvgReturnRate) * 100).toFixed(1);
+      document.getElementById('kpiReturnRateDiff').innerText = `${returnDiff > 0 ? '+' : ''}${returnDiff}% vs baseline`;
+
+      document.getElementById('kpiRecoveredSales').innerText = formatCurrency(Math.max(0, totalRecoveredSales));
+      document.getElementById('kpiRecoveredUnits').innerText = `${simTotalExchangedUnits + (baseTotalReturnedUnits - simTotalReturnedUnits)} units retained`;
+
+      document.getElementById('kpiLogisticsSavings').innerText = formatCurrency(logisticsSavings);
+      const logPct = baseTotalReturnCost > 0 ? ((logisticsSavings / baseTotalReturnCost) * 100).toFixed(0) : 0;
+      document.getElementById('kpiLogisticsPill').innerText = `${logPct}% fee reduction`;
+
+      // Update Table & Chart
+      renderTable(categoryResults, {
+        baseTotalOrders, baseAvgReturnRate, baseTotalGross, baseNetRetainedTotal,
+        simTotalOrders, simAvgReturnRate, simTotalGross, simNetRetainedTotal, totalNetGain
+      });
+      renderChart(baseNetRetainedTotal, simNetRetainedTotal, baseTotalLostSales, simTotalUnrecoveredLostSales, baseTotalReturnCost, simTotalReturnCost);
+      renderDynamicInsights(totalNetGain, cargoReturnRateVal, exchangeRateVal, lowReturnVolumeVal, simTotalExchangedUnits, simTotalFeesCollected);
+    }
+
+    function renderTable(categories, totals) {
+      const tbody = document.getElementById('categoryTableBody');
+      tbody.innerHTML = '';
+
+      categories.forEach(cat => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-stone-50 transition-colors";
+        
+        const gainColor = cat.netGain >= 0 ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold';
+        const gainSign = cat.netGain > 0 ? '+' : '';
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-medium text-stone-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full ${cat.id === 'cargo' ? 'bg-amber-600' : 'bg-stone-400'}"></span>
+            <span class="font-serif-fashion text-sm font-semibold">${cat.name}</span>
+          </td>
+          <td class="py-3 px-3 text-center">${cat.simOrders} <span class="text-[10px] text-stone-400 block font-mono">(${cat.orders})</span></td>
+          <td class="py-3 px-3 text-center font-medium">${formatPercent(cat.simReturnRate)} <span class="text-[10px] text-stone-400 block font-mono">(${formatPercent(cat.returnRate)})</span></td>
+          <td class="py-3 px-3 text-right font-medium">${formatCurrency(cat.simGross)}</td>
+          <td class="py-3 px-3 text-right font-semibold text-stone-900 font-serif-fashion text-sm">${formatCurrency(cat.simNetCaptured)}</td>
+          <td class="py-3 px-4 text-right ${gainColor} font-mono text-xs">${gainSign}${formatCurrency(cat.netGain)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const tfoot = document.getElementById('categoryTableFoot');
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3.5 px-4 font-serif-fashion text-sm">TOTALS / AVG</td>
+          <td class="py-3.5 px-3 text-center">${totals.simTotalOrders}</td>
+          <td class="py-3.5 px-3 text-center">${formatPercent(totals.simAvgReturnRate)}</td>
+          <td class="py-3.5 px-3 text-right">${formatCurrency(totals.simTotalGross)}</td>
+          <td class="py-3.5 px-3 text-right text-stone-900 font-serif-fashion text-base">${formatCurrency(totals.simNetRetainedTotal)}</td>
+          <td class="py-3.5 px-4 text-right text-emerald-700 font-bold font-mono text-xs">+${formatCurrency(totals.totalNetGain)}</td>
+        </tr>
+      `;
+    }
+
+    function renderDynamicInsights(netGain, cargoRate, exchangeRate, scaleRate, exchangedUnits, feesCollected) {
+      const insights = document.getElementById('insightsList');
+      insights.innerHTML = '';
+
+      const bullets = [];
+
+      if (cargoRate < 0.36) {
+        const savedCargoPct = ((0.36 - cargoRate) * 100).toFixed(0);
+        bullets.push(`<strong>Baggy Cargo Sizing:</strong> Lowering return rate by ${savedCargoPct}% directly reclaims lost margins on your highest selling trouser line.`);
+      } else {
+        bullets.push(`<strong>Baggy Cargo:</strong> Currently at baseline 36% return rate. Sizing guides represent your largest single profit driver.`);
+      }
+
+      if (exchangeRate > 0) {
+        bullets.push(`<strong>Exchange Portal:</strong> Retaining ${exchangedUnits} returned trousers as size exchanges protects replacement sales velocity.`);
+      }
+
+      if (feesCollected > 0) {
+        bullets.push(`<strong>Restocking Fees:</strong> Recaptured ${formatCurrency(feesCollected)} in return processing fees on cash refund requests.`);
+      }
+
+      if (scaleRate > 0) {
+        bullets.push(`<strong>Scaling Core Lines:</strong> Increasing Chinos & Corduroys volume dilutes overall return rates while expanding consistent revenue.`);
+      }
+
+      if (netGain === 0) {
+        bullets.push(`Adjust tailoring levers on the left or choose a preset strategy to simulate profit potential!`);
+      } else {
+        bullets.push(`<span class="text-amber-400 font-serif-fashion text-sm font-semibold"><i class="fa-solid fa-arrow-trend-up mr-1 text-amber-400"></i> Projected annual net profit expansion: +${formatCurrency(netGain)}</span>`);
+      }
+
+      bullets.forEach(b => {
+        const li = document.createElement('li');
+        li.className = "flex items-start gap-2.5";
+        li.innerHTML = `<i class="fa-solid fa-check text-amber-400 mt-0.5 text-xs"></i> <div class="leading-relaxed">${b}</div>`;
+        insights.appendChild(li);
+      });
+    }
+
+    function renderChart(baseNet, simNet, baseLost, simLost, baseCost, simCost) {
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+
+      if (comparisonChart) {
+        comparisonChart.destroy();
+      }
+
+      comparisonChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Net Retained Profit', 'Unrecovered Lost Sales', 'Return Logistics Costs'],
+          datasets: [
+            {
+              label: 'Baseline ($)',
+              data: [baseNet, baseLost, baseCost],
+              backgroundColor: '#d6d3d1',
+              borderRadius: 6,
+              borderSkipped: false
+            },
+            {
+              label: 'Optimized Target ($)',
+              data: [simNet, simLost, simCost],
+              backgroundColor: ['#1c1917', '#ca8a04', '#9f1239'],
+              borderRadius: 6,
+              borderSkipped: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return ' ' + context.dataset.label + ': ' + formatCurrency(context.raw);
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) { return '$' + (value / 1000) + 'k'; },
+                font: { family: 'Plus Jakarta Sans', size: 10 }
+              },
+              grid: { color: '#f5f5f4' }
+            },
+            x: {
+              ticks: { font: { family: 'Plus Jakarta Sans', size: 11, weight: '500' } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function applyPreset(preset) {
+      if (preset === 'baseline') {
+        document.getElementById('sliderCargoReturnRate').value = 36;
+        document.getElementById('sliderGeneralReturnReduction').value = 0;
+        document.getElementById('sliderExchangeRate').value = 0;
+        document.getElementById('sliderRefundFee').value = 0;
+        document.getElementById('sliderLowReturnVolume').value = 0;
+        document.getElementById('sliderBundleAov').value = 0;
+        showToast("Reset to baseline atelier figures.");
+      } else if (preset === 'recommended') {
+        document.getElementById('sliderCargoReturnRate').value = 20;
+        document.getElementById('sliderGeneralReturnReduction').value = 2;
+        document.getElementById('sliderExchangeRate').value = 30;
+        document.getElementById('sliderRefundFee').value = 5;
+        document.getElementById('sliderLowReturnVolume').value = 30;
+        document.getElementById('sliderBundleAov').value = 15;
+        showToast("Applied Recommended Profit Plan!");
+      } else if (preset === 'conservative') {
+        document.getElementById('sliderCargoReturnRate').value = 28;
+        document.getElementById('sliderGeneralReturnReduction').value = 0;
+        document.getElementById('sliderExchangeRate').value = 15;
+        document.getElementById('sliderRefundFee').value = 3;
+        document.getElementById('sliderLowReturnVolume').value = 15;
+        document.getElementById('sliderBundleAov').value = 5;
+        showToast("Applied Conservative Strategy.");
+      } else if (preset === 'aggressive') {
+        document.getElementById('sliderCargoReturnRate').value = 18;
+        document.getElementById('sliderGeneralReturnReduction').value = 5;
+        document.getElementById('sliderExchangeRate').value = 50;
+        document.getElementById('sliderRefundFee').value = 7;
+        document.getElementById('sliderLowReturnVolume').value = 60;
+        document.getElementById('sliderBundleAov').value = 25;
+        showToast("Applied Aggressive Growth Strategy!");
+      }
+
+      calculateMetrics();
+    }
+
+    function exportSummary() {
+      const netProfitText = document.getElementById('kpiNetRetained').innerText;
+      const netGainText = document.getElementById('kpiNetGainPill').innerText;
+      const returnRateText = document.getElementById('kpiReturnRate').innerText;
+
+      const summaryText = `Terry's Trousers - Atelier Profit Scenario Summary:
+--------------------------------------------------
+Projected Net Retained Value: ${netProfitText} (${netGainText})
+Target Garment Return Rate: ${returnRateText}
+Baggy Cargo Target Return Rate: ${document.getElementById('valCargoReturnRate').innerText}
+Exchange Retention Target: ${document.getElementById('valExchangeRate').innerText}
+Low Return Line Volume Scale: ${document.getElementById('valLowReturnVolume').innerText}
+--------------------------------------------------`;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = summaryText;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      showToast("Scenario analysis copied to clipboard!");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // Attach real-time input event listeners to all sliders
+    const sliders = [
+      'sliderCargoReturnRate',
+      'sliderGeneralReturnReduction',
+      'sliderExchangeRate',
+      'sliderRefundFee',
+      'sliderLowReturnVolume',
+      'sliderBundleAov'
+    ];
+
+    sliders.forEach(id => {
+      document.getElementById(id).addEventListener('input', calculateMetrics);
+    });
+
+    // Initialize on window load
+    window.onload = function() {
+      applyPreset('recommended');
+    };
+  </script>
+</body>
+</html>
